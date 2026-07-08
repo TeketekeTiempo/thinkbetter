@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2f80ed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ThinkBetter" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>ThinkBetter</title>
+  <style>
+    :root{
+      --bg:#f6f8fc; --ink:#13233f; --muted:#6c7891; --line:#e5ebf5;
+      --blue:#2f80ed; --teal:#00a99d; --mint:#e8faf6; --purple:#7b61ff; --orange:#ff9f1c; --coral:#ff6b6b;
+      --card:#ffffff; --shadow:0 12px 28px rgba(15,35,75,.10);
+      --safe-bottom: env(safe-area-inset-bottom);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:linear-gradient(180deg,#eef5ff,#f9fbff);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink)}
+    button,input,textarea,select{font:inherit}
+    .app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;overflow:hidden;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+    .screen{display:none;min-height:100dvh;padding:18px 16px 92px}.screen.active{display:block}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px}
+    .title{font-size:24px;font-weight:850;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+    .iconbtn,.smallbtn{border:1px solid var(--line);background:white;border-radius:14px;box-shadow:0 6px 20px rgba(15,35,75,.05);font-weight:800}
+    .iconbtn{width:42px;height:42px;font-size:20px}.smallbtn{padding:10px 12px}
+    .hero{background:linear-gradient(135deg,#11335c,#2f80ed);border-radius:28px;padding:24px;color:white;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;right:-40px;bottom:-55px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.16)}
+    .hero h1{font-size:28px;line-height:1.05;margin:0 0 8px}.hero p{margin:0;color:#dcecff}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.tile{border:1px solid var(--line);background:white;border-radius:20px;padding:16px;min-height:92px;box-shadow:0 6px 18px rgba(15,35,75,.06);display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}.tile b{font-size:15px}.tile small{color:var(--muted)}.wide{grid-column:1/3}
+    .blue{color:var(--blue)}.teal{color:var(--teal)}.purple{color:var(--purple)}.orange{color:var(--orange)}.coral{color:var(--coral)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}.stat span{font-size:10px;color:var(--muted)}
+    .card{background:white;border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 6px 20px rgba(15,35,75,.05)}
+    label{display:block;font-weight:800;font-size:13px;margin:14px 0 7px}
+    textarea,input,select{width:100%;border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfdff;font-size:15px;color:var(--ink);outline:none}textarea{min-height:94px;resize:vertical}
+    .pillrow{display:flex;gap:8px;overflow:auto;padding:4px 0}.pill{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 12px;font-weight:800;font-size:13px;white-space:nowrap}.pill.active{background:#e7f1ff;color:var(--blue);border-color:#b8d8ff}
+    .primary{background:var(--blue);color:white;border:0;border-radius:18px;width:100%;padding:15px;font-weight:850;font-size:16px;margin-top:16px}.secondary{background:white;color:var(--ink);border:1px solid var(--line);border-radius:18px;width:100%;padding:14px;font-weight:850;font-size:15px;margin-top:10px}.danger{background:#fff0f0;color:#d33;border:1px solid #ffd0d0}
+    .listitem{background:white;border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;display:flex;gap:12px;align-items:center}.emoji{font-size:24px;width:34px}.grow{flex:1}.mini{font-size:12px;color:var(--muted);line-height:1.45}.badge{font-size:11px;border-radius:999px;padding:5px 8px;font-weight:800;display:inline-block}.b-blue{background:#e7f1ff;color:var(--blue)}.b-green{background:#e8faf6;color:var(--teal)}.b-orange{background:#fff3df;color:#d36b00}.b-coral{background:#ffecec;color:var(--coral)}
+    .feedback{border-left:4px solid var(--teal);background:#f0fffb}.hint{background:#eef8ff;border:1px dashed #b8d8ff;border-radius:16px;padding:12px;margin-top:12px}
+    .sectionhead{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.suggestion{background:linear-gradient(135deg,#f8fbff,#eef8ff);border:1px solid #dbe8ff}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{font-size:12px;padding:7px 10px;border-radius:999px;background:#f7faff;border:1px solid var(--line)}
+    .tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);max-width:430px;width:100%;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + var(--safe-bottom));z-index:10}.tab{border:0;background:transparent;padding:6px 2px;color:var(--muted);font-size:11px;font-weight:800}.tab i{display:block;font-style:normal;font-size:21px;margin-bottom:2px}.tab.active{color:var(--blue)}
+    .row{display:flex;gap:8px}.row>*{flex:1}.empty{padding:24px;text-align:center;color:var(--muted)}.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#13233f;color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;z-index:20;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1}.flow{font-size:13px;color:var(--muted);line-height:1.55}
+    .modal{position:fixed;inset:0;background:rgba(19,35,63,.32);display:none;align-items:flex-end;justify-content:center;z-index:30}.modal.show{display:flex}.sheet{max-width:430px;width:100%;background:white;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + var(--safe-bottom));box-shadow:0 -16px 40px rgba(0,0,0,.14)}
+    .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi .stat{text-align:left}.kpi .stat b{font-size:28px}.smallLink{border:0;background:transparent;color:var(--blue);font-weight:850;padding:0}
+  </style>
+</head>
+<body>
+<div class="app">
+  <section class="screen active" id="home">
+    <div class="top"><div><div class="title">ThinkBetter</div><div class="sub">思考を記録し、型に通す。</div></div><button class="iconbtn" onclick="go('quick')">＋</button></div>
+    <div class="hero"><h1>What is<br/>the essence?</h1><p>帰納・演繹・具体↔抽象のスマホ思考ジム。</p></div>
+    <div class="grid">
+      <div class="tile" onclick="go('quick')"><div class="blue">⚡</div><b>Quick Capture</b><small>まず保存</small></div>
+      <div class="tile" onclick="go('news')"><div class="teal">📰</div><b>News Thinking</b><small>ニュースで抽象化</small></div>
+      <div class="tile" onclick="go('concrete')"><div class="orange">🔄</div><b>Concrete ↔ Abstract</b><small>一般アイディアもOK</small></div>
+      <div class="tile" onclick="go('sparks');renderSpark()"><div class="purple">🎲</div><b>Random Sparks</b><small>過去ログから材料</small></div>
+      <div class="tile" onclick="go('reading')"><div class="purple">📚</div><b>Reading Note</b><small>抜き書きと感想</small></div>
+      <div class="tile" onclick="go('topics')"><div class="orange">🗣️</div><b>Talk Topics</b><small>話題リスト</small></div>
+      <div class="tile wide" onclick="go('coach')"><div class="coral">🤖</div><b>AI Coach</b><small>思考の偏りをレビュー</small></div>
+    </div>
+    <h3>My Status</h3>
+    <div class="stats" id="homeStats"></div>
+    <div class="card feedback"><b>Today’s prompt</b><p id="dailyPrompt">これは要するに何か？</p></div>
+  </section>
+
+  <section class="screen" id="quick">
+    <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div><div class="title">Quick Capture</div><div class="sub">Capture fast. Sort later.</div></div><button class="smallbtn" onclick="saveQuick()">Save</button></div>
+    <label>What's on your mind?</label><textarea id="quickText" placeholder="消える前に書く。分類は後でよい。"></textarea>
+    <label>Save as</label>
+    <div class="pillrow" id="quickTypePills"></div>
+    <div class="card"><b>Selected:</b> <span id="selectedType">Unsorted</span><p class="mini">保存データは端末のlocalStorageに残ります。設定画面からJSONで書き出せます。</p></div>
+    <button class="primary" onclick="saveQuick()">Save to Queue</button>
+  </section>
+
+  <section class="screen" id="news">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div class="title">News Thinking</div><button class="smallbtn" onclick="fakeFeedback('newsFeedback')">AI</button></div>
+   <label>What happened?</label><textarea id="news_event" placeholder="ニュースの事実を短く。"></textarea>
+   <label>One-line summary</label><input id="news_summary" placeholder="一言でいうと？"/>
+   <label>Abstract pattern</label><textarea id="news_abstract" placeholder="どんな構造・原則が見える？"></textarea>
+   <label>Another example</label><textarea id="news_example" placeholder="研究、ラグビー、人間関係など別領域では？"></textarea>
+   <label>Question to discuss</label><input id="news_question" placeholder="人と話したい問いは？"/>
+   <div class="hint">ニュース専用の導線です。一般アイディアや日常の出来事は <b>Concrete ↔ Abstract</b> へ。</div>
+   <div id="newsFeedback"></div><button class="primary" onclick="saveNews()">Save News Card</button>
+  </section>
+
+  <section class="screen" id="concrete">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div><div class="title">Concrete ↔ Abstract</div><div class="sub">一般アイディア・出来事・感情にも使う。</div></div><button class="smallbtn" onclick="fakeFeedback('caFeedback')">AI</button></div>
+   <label>Starting point</label>
+   <div class="pillrow" id="caTypePills"></div>
+   <label>Material / starting thought</label><textarea id="ca_material" placeholder="例：知識が足りないと判断を先延ばしにしがち。"></textarea>
+   <div class="sectionhead"><b>Concrete example</b><button class="smallbtn" onclick="go('sparks');renderSpark('concrete')">Need material?</button></div>
+   <textarea id="ca_concrete" placeholder="具体例。いつ、どこで、誰と、何が起きた？"></textarea>
+   <label>So what is the essence?</label><textarea id="ca_abstract" placeholder="そこから抜き出せるパターン・原則・構造は？"></textarea>
+   <label>Another concrete example</label><textarea id="ca_another" placeholder="別領域の具体例。研究、部活、会話、就活など。"></textarea>
+   <label>If this is true, then...</label><textarea id="ca_ifthen" placeholder="もし〜ならば、〜のはず。"></textarea>
+   <label>Next action</label><input id="ca_action" placeholder="次に観察・質問・実験すること。"/>
+   <div id="caFeedback"></div>
+   <button class="primary" onclick="saveConcrete()">Save Training Card</button>
+   <button class="secondary" onclick="go('sparks');renderSpark('concrete')">Open Random Sparks</button>
+  </section>
+
+  <section class="screen" id="sparks">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div><div class="title">Random Sparks</div><div class="sub">過去の思考を材料にする。</div></div><button class="smallbtn" onclick="renderSpark(currentTarget)">Shuffle</button></div>
+   <div class="card suggestion">
+     <b>Suggested material</b>
+     <p id="sparkText">Tap Shuffle to load a past thought.</p>
+     <div class="chips" id="sparkMeta"></div>
+   </div>
+   <div class="card">
+     <b>How to use this</b>
+     <p class="flow">1. 過去ログを読む<br/>2. 関連する具体例を思い出す<br/>3. 抽象パターンを抜き出す<br/>4. Concrete ↔ Abstract に戻る</p>
+     <button class="primary" onclick="useSpark()">Use in Concrete ↔ Abstract</button>
+     <button class="secondary" onclick="sendSparkToQuick()">Send to Quick Capture</button>
+   </div>
+   <div class="card">
+     <b>Your pool</b>
+     <p class="mini">Quick Captureや各カードの内容がランダム候補になります。</p>
+     <div id="poolCount" class="mini"></div>
+   </div>
+  </section>
+
+  <section class="screen" id="reading">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div class="title">Reading Note</div><button class="smallbtn" onclick="fakeFeedback('readFeedback')">AI</button></div>
+   <label>Book title</label><input id="book_title" placeholder="本のタイトル"/>
+   <label>Quote (max 200 chars)</label><textarea id="book_quote" maxlength="200" placeholder="抜き書き。200字以内。"></textarea>
+   <label>One-line comment</label><input id="book_comment" placeholder="一行コメント"/>
+   <label>300-char reflection</label><textarea id="book_reflection" maxlength="300" placeholder="300字程度の感想。"></textarea>
+   <label>Talk about</label><input id="book_talk" placeholder="誰と何を話したい？"/>
+   <label>Next action</label><input id="book_action" placeholder="行動に移すこと"/>
+   <div id="readFeedback"></div><button class="primary" onclick="saveReading()">Save Reading Note</button>
+  </section>
+
+  <section class="screen" id="topics">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div class="title">Talk Topics</div><button class="iconbtn" onclick="go('quick')">＋</button></div>
+   <div class="pillrow"><button class="pill active" onclick="renderTopics('all')">All</button><button class="pill" onclick="renderTopics('open')">Not discussed</button><button class="pill" onclick="renderTopics('done')">Done</button></div>
+   <div id="topicsList"></div>
+  </section>
+
+  <section class="screen" id="coach">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div><div class="title">AI Coach</div><div class="sub">今は端末内の簡易レビュー。</div></div><button class="smallbtn" onclick="go('settings')">DB</button></div>
+   <div id="coachCards"></div>
+   <button class="secondary" onclick="refreshCoach()">Refresh Review</button>
+  </section>
+
+  <section class="screen" id="review">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div class="title">Weekly Review</div><button class="smallbtn" onclick="go('settings')">Export</button></div>
+   <div class="kpi" id="reviewKpis"></div>
+   <div class="card feedback"><b>Best abstraction candidate</b><p id="bestAbstract">まだ抽象化カードがありません。</p></div>
+   <div class="card"><b>Recent cards</b><div id="recentCards"></div></div>
+  </section>
+
+  <section class="screen" id="settings">
+   <div class="top"><button class="smallbtn" onclick="go('home')">←</button><div><div class="title">Data & Sync</div><div class="sub">次版に引き継ぐための設計。</div></div></div>
+   <div class="card">
+     <b>Data design</b>
+     <p class="flow">この試作版は <b>schemaVersion: 1</b> のJSONとして保存します。将来の改良版では、このJSONを読み込んでDBへ移行できます。</p>
+     <div class="chips"><span class="chip">localStorage</span><span class="chip">JSON export</span><span class="chip">Import</span><span class="chip">Migration-ready</span></div>
+   </div>
+   <button class="primary" onclick="exportData()">Export JSON</button>
+   <button class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+   <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(event)" />
+   <button class="secondary" onclick="copyJson()">Copy JSON to Clipboard</button>
+   <button class="secondary" onclick="downloadCsv()">Export CSV</button>
+   <button class="secondary danger" onclick="clearAllData()">Clear local data</button>
+   <div class="card">
+     <b>Future sync placeholders</b>
+     <p class="flow">Cards → Notion database<br/>Metrics → Spreadsheet<br/>AI feedback → Weekly review page</p>
+   </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="home" onclick="go('home',this)"><i>🏠</i>Home</button>
+    <button class="tab" data-tab="quick" onclick="go('quick',this)"><i>＋</i>Capture</button>
+    <button class="tab" data-tab="topics" onclick="go('topics',this)"><i>👥</i>Topics</button>
+    <button class="tab" data-tab="review" onclick="go('review',this)"><i>📈</i>Review</button>
+  </div>
+</div>
+
+<div class="modal" id="detailModal" onclick="closeDetail(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="top"><div><div class="title" id="detailTitle">Card</div><div class="sub" id="detailSub"></div></div><button class="smallbtn" onclick="hideModal()">×</button></div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+const APP_KEY = 'thinkbetter.v1';
+const CURRENT_SCHEMA = 1;
+
+const TYPES = [
+  ['Unsorted','🗂️'], ['News','📰'], ['Book','📚'], ['Talk','🗣️'], ['Hypothesis','💡'], ['Concrete↔Abstract','🔄']
+];
+const CA_TYPES = ['Event','General idea','Question','Feeling'];
+let selected='Unsorted';
+let selectedCaType='Event';
+let currentTarget='concrete';
+let currentSpark={text:'',type:'',source:''};
+let state = loadState();
+
+function defaultState(){
+  return {
+    schemaVersion: CURRENT_SCHEMA,
+    appName: 'ThinkBetter',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    cards: [
+      seed('seed-1','Observation','Interesting people often connect ideas from very different domains.','Unsorted',{source:'Seed'}),
+      seed('seed-2','Research','In research, it is easy to start from methods instead of from the phenomenon itself.','Concrete↔Abstract',{source:'Seed'}),
+      seed('seed-3','Learning','When I cannot explain something simply, I may not really understand it.','Hypothesis',{source:'Seed'})
+    ],
+    topics: [],
+    settings: { dailyPromptIndex: 0 }
+  }
+}
+function seed(id,title,body,type,fields){return {id,title,body,type,status:'open',tags:[],fields:fields||{},createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(APP_KEY);
+    if(!raw){ return defaultState(); }
+    const data=JSON.parse(raw);
+    return migrate(data);
+  }catch(e){
+    console.warn(e);
+    return defaultState();
+  }
+}
+function migrate(data){
+  if(!data.schemaVersion){ data.schemaVersion=1; }
+  if(!Array.isArray(data.cards)) data.cards=[];
+  if(!Array.isArray(data.topics)) data.topics=[];
+  if(!data.settings) data.settings={};
+  data.schemaVersion=CURRENT_SCHEMA;
+  return data;
+}
+function persist(){
+  state.updatedAt = new Date().toISOString();
+  localStorage.setItem(APP_KEY, JSON.stringify(state));
+  renderAll();
+}
+function id(){return 'card_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)}
+function toast(msg='Saved'){
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 1500);
+}
+function go(screenId, el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const tab=document.querySelector(`.tab[data-tab="${screenId}"]`); if(tab) tab.classList.add('active');
+  window.scrollTo(0,0);
+  if(screenId==='quick') setTimeout(()=>document.getElementById('quickText')?.focus(),100);
+  if(screenId==='sparks') renderSpark(currentTarget);
+  renderAll();
+}
+function makePills(containerId, items, current, cb){
+  const c=document.getElementById(containerId);
+  c.innerHTML = items.map(item=>{
+    const val=Array.isArray(item)?item[0]:item, icon=Array.isArray(item)?item[1]:'';
+    return `<button class="pill ${val===current?'active':''}" onclick="${cb}('${val.replace(/'/g,"\\'")}')">${icon} ${val}</button>`;
+  }).join('');
+}
+function setType(t){selected=t;document.getElementById('selectedType').textContent=t;renderQuickPills()}
+function setCaType(t){selectedCaType=t;renderCaPills()}
+function renderQuickPills(){makePills('quickTypePills', TYPES, selected, 'setType')}
+function renderCaPills(){makePills('caTypePills', CA_TYPES, selectedCaType, 'setCaType')}
+
+function addCard(card){
+  state.cards.unshift({...card, id:id(), createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), status: card.status||'open', tags: card.tags||[], fields: card.fields||{}});
+  persist();
+}
+function saveQuick(){
+  const q=document.getElementById('quickText'); const text=q.value.trim();
+  if(!text){q.focus();return}
+  addCard({title:text.slice(0,32), body:text, type:selected, fields:{source:'Quick Capture'}});
+  q.value=''; toast('Saved to '+selected); go('home');
+}
+function val(id){return document.getElementById(id).value.trim()}
+function clear(ids){ids.forEach(x=>document.getElementById(x).value='')}
+function saveNews(){
+  const event=val('news_event'), summary=val('news_summary');
+  if(!event && !summary){toast('Write something first');return}
+  addCard({title: summary || event.slice(0,32), body:event, type:'News', fields:{event, summary, abstract:val('news_abstract'), anotherExample:val('news_example'), question:val('news_question')}});
+  clear(['news_event','news_summary','news_abstract','news_example','news_question']); toast('News card saved'); go('home');
+}
+function saveConcrete(){
+  const material=val('ca_material'), concrete=val('ca_concrete');
+  if(!material && !concrete){toast('Write something first');return}
+  addCard({title:(material||concrete).slice(0,32), body:material||concrete, type:'Concrete↔Abstract', fields:{startingType:selectedCaType, material, concrete, abstract:val('ca_abstract'), anotherConcrete:val('ca_another'), ifThen:val('ca_ifthen'), nextAction:val('ca_action')}});
+  clear(['ca_material','ca_concrete','ca_abstract','ca_another','ca_ifthen','ca_action']); toast('Training card saved'); go('home');
+}
+function saveReading(){
+  const title=val('book_title'), quote=val('book_quote');
+  if(!title && !quote){toast('Write something first');return}
+  addCard({title:title || quote.slice(0,32), body:quote, type:'Book', fields:{bookTitle:title, quote, comment:val('book_comment'), reflection:val('book_reflection'), talkAbout:val('book_talk'), nextAction:val('book_action')}});
+  clear(['book_title','book_quote','book_comment','book_reflection','book_talk','book_action']); toast('Reading note saved'); go('home');
+}
+function memoryPool(){
+  return state.cards.filter(c => (c.body || c.title || Object.values(c.fields||{}).join('')).trim()).map(c=>({
+    text: c.body || c.title || Object.values(c.fields||{}).join(' ').slice(0,120),
+    type:c.type, source:c.fields?.source || 'Saved card', id:c.id
+  }));
+}
+function renderSpark(target){
+  currentTarget = target || currentTarget || 'concrete';
+  const pool=memoryPool();
+  if(!pool.length){document.getElementById('sparkText').textContent='No past thoughts yet.';return}
+  currentSpark = pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById('sparkText').textContent = currentSpark.text;
+  document.getElementById('sparkMeta').innerHTML = `<span class="chip">${currentSpark.type}</span><span class="chip">${currentSpark.source}</span>`;
+  document.getElementById('poolCount').textContent='Current pool size: '+pool.length+' thoughts';
+}
+function useSpark(){
+  if(!currentSpark.text){renderSpark(currentTarget)}
+  document.getElementById('ca_material').value = currentSpark.text || '';
+  if(!document.getElementById('ca_concrete').value.trim()) document.getElementById('ca_concrete').value = 'Example related to: '+(currentSpark.text||'');
+  go('concrete');
+}
+function sendSparkToQuick(){
+  document.getElementById('quickText').value = currentSpark.text || '';
+  go('quick');
+}
+function fakeFeedback(id){
+  const msg=id==='caFeedback'
+    ? '具体例をさらに狭くすると良いです。「いつ・どこで・誰と・何が難しかったか」まで書くと抽象化しやすくなります。'
+    : '抽象化は良い方向です。もう一段上げて「どの場面でも繰り返せる構造か？」を考えてみてください。';
+  document.getElementById(id).innerHTML='<div class="card feedback"><b>AI Coach</b><p>'+msg+'</p></div>'
+}
+function stats(){
+  const cards=state.cards;
+  return {
+    unsorted: cards.filter(c=>c.type==='Unsorted').length,
+    abstract: cards.filter(c=>c.type==='Concrete↔Abstract' || c.fields?.abstract).length,
+    discuss: cards.filter(c=>c.type==='Talk' || c.fields?.question || c.fields?.talkAbout).length,
+    actions: cards.filter(c=>c.fields?.nextAction || c.fields?.nextAction || c.fields?.next_action || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction || c.fields?.nextAction).length,
+    total: cards.length,
+    news: cards.filter(c=>c.type==='News').length,
+    book: cards.filter(c=>c.type==='Book').length,
+    concrete: cards.filter(c=>c.type==='Concrete↔Abstract').length,
+    talk: cards.filter(c=>c.type==='Talk').length
+  }
+}
+function renderHomeStats(){
+  const s=stats();
+  document.getElementById('homeStats').innerHTML = `<div class="stat"><b>${s.unsorted}</b><span>Unsorted</span></div><div class="stat"><b>${s.abstract}</b><span>Abstract</span></div><div class="stat"><b>${s.discuss}</b><span>Discuss</span></div><div class="stat"><b>${s.total}</b><span>Total</span></div>`;
+}
+function renderTopics(filter='all'){
+  const list=document.getElementById('topicsList');
+  const cards=state.cards.filter(c=> c.type==='Talk' || c.fields?.question || c.fields?.talkAbout || c.fields?.ifThen);
+  const filtered=filter==='all'?cards:cards.filter(c=>filter==='done'?c.status==='done':c.status!=='done');
+  if(!filtered.length){ list.innerHTML='<div class="empty">話したいことはまだありません。</div>'; return; }
+  list.innerHTML=filtered.map(c=>`<div class="listitem" onclick="showCard('${c.id}')"><div class="emoji">${iconFor(c.type)}</div><div class="grow"><b>${escapeHtml(c.fields?.question || c.fields?.talkAbout || c.title)}</b><div class="mini">${escapeHtml(c.type)} · ${dateShort(c.createdAt)}</div><span class="badge ${c.status==='done'?'b-green':'b-orange'}">${c.status==='done'?'Done':'Not discussed'}</span></div>›</div>`).join('');
+}
+function renderReview(){
+  const s=stats();
+  document.getElementById('reviewKpis').innerHTML = [
+    ['📰','News',s.news,'teal'],['🔄','Concrete↔Abstract',s.concrete,'orange'],['📚','Reading',s.book,'purple'],['🗂️','Unsorted',s.unsorted,'blue']
+  ].map(x=>`<div class="stat"><span>${x[0]} ${x[1]}</span><b class="${x[3]}">${x[2]}</b></div>`).join('');
+  const best=state.cards.find(c=>c.fields?.abstract);
+  document.getElementById('bestAbstract').textContent = best?.fields?.abstract || 'まだ抽象化カードがありません。';
+  document.getElementById('recentCards').innerHTML = state.cards.slice(0,8).map(c=>`<div class="listitem" onclick="showCard('${c.id}')"><div class="emoji">${iconFor(c.type)}</div><div class="grow"><b>${escapeHtml(c.title)}</b><div class="mini">${escapeHtml(c.type)} · ${dateShort(c.createdAt)}</div></div>›</div>`).join('') || '<div class="empty">No cards yet.</div>';
+}
+function refreshCoach(){
+  const cards=state.cards, s=stats();
+  const concreteCount=cards.filter(c=>c.fields?.concrete).length;
+  const abstractCount=cards.filter(c=>c.fields?.abstract).length;
+  const ratio = concreteCount ? Math.round(abstractCount/concreteCount*100) : 0;
+  const unsortedMsg = s.unsorted>3 ? `未分類が ${s.unsorted} 件あります。週次レビューで分類するとよさそうです。` : '未分類は少なめです。入力の軽さと整理のバランスが良いです。';
+  document.getElementById('coachCards').innerHTML = `
+    <div class="card feedback"><b>Training balance</b><p>具体例から抽象化まで進んだ比率は約 ${ratio}% です。</p></div>
+    <div class="card"><b>Induction prompt</b><p>最近のカードから共通パターンを1つ探してみてください。特に「判断」「会話」「研究」のカードが材料になりそうです。</p><button class="secondary" onclick="go('sparks');renderSpark('concrete')">Use Random Sparks</button></div>
+    <div class="card"><b>Maintenance</b><p>${unsortedMsg}</p></div>
+  `;
+}
+function renderAll(){renderHomeStats();renderTopics();renderReview();refreshCoach();renderQuickPills();renderCaPills();}
+function showCard(cardId){
+  const c=state.cards.find(x=>x.id===cardId); if(!c)return;
+  document.getElementById('detailTitle').textContent=c.title||'Card';
+  document.getElementById('detailSub').textContent=`${c.type} · ${dateShort(c.createdAt)}`;
+  const fields=Object.entries(c.fields||{}).filter(([k,v])=>v);
+  document.getElementById('detailBody').innerHTML = `
+    <div class="card"><b>Body</b><p>${escapeHtml(c.body||'')}</p></div>
+    ${fields.map(([k,v])=>`<div class="card"><b>${escapeHtml(k)}</b><p>${escapeHtml(String(v))}</p></div>`).join('')}
+    <button class="secondary" onclick="toggleDone('${c.id}')">${c.status==='done'?'Mark as open':'Mark as done'}</button>
+    <button class="secondary danger" onclick="deleteCard('${c.id}')">Delete card</button>
+  `;
+  document.getElementById('detailModal').classList.add('show');
+}
+function toggleDone(cardId){const c=state.cards.find(x=>x.id===cardId); if(c){c.status=c.status==='done'?'open':'done';persist();hideModal();toast('Updated')}}
+function deleteCard(cardId){if(!confirm('Delete this card?'))return; state.cards=state.cards.filter(c=>c.id!==cardId);persist();hideModal();toast('Deleted')}
+function closeDetail(e){if(e.target.id==='detailModal')hideModal()}
+function hideModal(){document.getElementById('detailModal').classList.remove('show')}
+function iconFor(t){return ({'News':'📰','Book':'📚','Talk':'🗣️','Hypothesis':'💡','Concrete↔Abstract':'🔄','Unsorted':'🗂️'})[t]||'📝'}
+function dateShort(x){try{return new Date(x).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})}catch{return ''}}
+function escapeHtml(str){return String(str||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='thinkbetter_export_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(a.href); toast('Exported JSON');
+}
+function importData(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{const data=JSON.parse(reader.result); state=migrate(data); persist(); toast('Imported'); go('home')}catch(e){alert('Import failed: invalid JSON')}};
+  reader.readAsText(file);
+}
+function copyJson(){navigator.clipboard?.writeText(JSON.stringify(state,null,2)).then(()=>toast('Copied JSON')).catch(()=>alert(JSON.stringify(state,null,2)))}
+function downloadCsv(){
+  const rows=[['id','type','title','body','status','createdAt','fields_json']];
+  state.cards.forEach(c=>rows.push([c.id,c.type,c.title,c.body,c.status,c.createdAt,JSON.stringify(c.fields||{})]));
+  const csv=rows.map(r=>r.map(cell=>`"${String(cell??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='thinkbetter_cards_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); URL.revokeObjectURL(a.href); toast('Exported CSV');
+}
+function clearAllData(){if(!confirm('端末内のThinkBetterデータを削除します。先にExport推奨です。'))return; state=defaultState(); persist(); toast('Cleared')}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn))}
+renderAll();
+renderSpark();
+</script>
+</body>
+</html>
